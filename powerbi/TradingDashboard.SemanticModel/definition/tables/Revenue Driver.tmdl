@@ -1,0 +1,26 @@
+/// The four factors of revenue: views x add-to-basket rate x basket-to-purchase rate x price.
+table 'Revenue Driver'
+	lineageTag: 0c4390d7-9d4e-43d6-9d24-992cdffe7554
+
+	column Order
+		formatString: 0
+		lineageTag: c938d929-ca03-4654-b0ed-130984d7a00f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+	column Driver
+		lineageTag: 872e7e57-70ab-4288-8dfd-b3d8ddd07027
+		isNameInferred
+		sourceColumn: [Driver]
+		sortByColumn: Order
+
+	partition 'Revenue Driver' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+				    { (1, "Traffic (views)"), (2, "Add-to-cart rate"), (3, "Cart-to-purchase rate"), (4, "Price (ASP)") },
+				    "Order", [Value1],
+				    "Driver", [Value2]
+				)
+

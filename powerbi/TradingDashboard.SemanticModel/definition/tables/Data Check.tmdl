@@ -1,0 +1,47 @@
+/// Data-quality checks shown on the Data quality page. Results come from the DQ measures.
+table 'Data Check'
+	lineageTag: 8bc8af68-0403-41e9-b065-38c040cca666
+
+	column Order
+		formatString: 0
+		lineageTag: 35113b81-1875-4f16-ae61-12420ed5a362
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+	column Check
+		lineageTag: ef927ca3-7d76-436c-8ff9-92af5541d8b6
+		isNameInferred
+		sourceColumn: [Check]
+		sortByColumn: Order
+
+	column Meaning
+		lineageTag: db52763e-7dce-45aa-b16d-936c765eafc9
+		isNameInferred
+		sourceColumn: [Meaning]
+
+	partition 'Data Check' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+				    {
+					(1, "Product-week rows", "One row = one product in one week, weeks 15–19."),
+					(2, "Duplicate product-week rows", "Safe to add up."),
+					(3, "Rows with more cart adds than views", "The funnel order holds."),
+					(4, "Rows with more units than cart adds", "Possible (two pairs in one add). Small."),
+					(5, "Rows with sales but zero views", "Tracking gap. Left out of the rates."),
+					(6, "Rows with zero sales", "Viewed-but-not-bought products are missing, so conversion looks better than it is."),
+					(7, "Sold products with no stock record", "Stock risk can’t be judged for these."),
+					(8, "Revenue with no stock record", "Stock conclusions are provisional."),
+					(9, "Products in stock with no sales", "Not online, or not selling? Ask the team."),
+					(10, "Online stock on products with no sales", "Possible dead stock, or outside the export."),
+					(11, "Stock snapshot date", "Weeks of stock assume end of week 19."),
+					(12, "Week-19 cart adds, Orbit 360", "Sales barely moved: campaign, stock or tracking?"),
+					(13, "Label spelling (APPAREL / Apparel, WOMEN / Women)", "Cleaned in Power Query, otherwise totals split."),
+					(14, "Hidden line break in a category name", "Cleaned (MODERN HYBRID)."),
+					(15, "Empty row in the export", "Removed in Power Query."),
+					(16, "Stock repeated on every weekly row", "Stock joined once per product, not counted 5 times.")
+				    },
+				    "Order", [Value1], "Check", [Value2], "Meaning", [Value3]
+				)
+

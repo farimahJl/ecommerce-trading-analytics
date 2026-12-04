@@ -1,0 +1,124 @@
+{
+  "name": "Trading",
+  "dataColors": [
+    "#001E62",
+    "#0072CE",
+    "#41B6E6",
+    "#E4572E",
+    "#00A88F",
+    "#F2A900",
+    "#7A869A",
+    "#6D28D9",
+    "#0EA5E9",
+    "#94A3B8"
+  ],
+  "foreground": "#1E293B",
+  "foregroundNeutralSecondary": "#64748B",
+  "foregroundNeutralTertiary": "#B8C4D6",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F4F6FA",
+  "backgroundNeutral": "#E2E8F0",
+  "tableAccent": "#001E62",
+  "hyperlink": "#0072CE",
+  "good": "#00A88F",
+  "neutral": "#F2A900",
+  "bad": "#E4572E",
+  "maximum": "#001E62",
+  "center": "#41B6E6",
+  "minimum": "#E8F1FB",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#001E62",
+      "fontSize": 28
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#001E62",
+      "fontSize": 15
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#001E62",
+      "fontSize": 13
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#334155",
+      "fontSize": 12
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E2E8F0"
+              }
+            },
+            "radius": 12
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "categoryAxis": [
+          {
+            "fontSize": 12,
+            "labelColor": {
+              "solid": {
+                "color": "#1E293B"
+              }
+            }
+          }
+        ],
+        "valueAxis": [
+          {
+            "fontSize": 11,
+            "labelColor": {
+              "solid": {
+                "color": "#64748B"
+              }
+            }
+          }
+        ],
+        "legend": [
+          {
+            "fontSize": 12,
+            "labelColor": {
+              "solid": {
+                "color": "#1E293B"
+              }
+            }
+          }
+        ],
+        "labels": [
+          {
+            "fontSize": 12,
+            "color": {
+              "solid": {
+                "color": "#1E293B"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

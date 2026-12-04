@@ -1,0 +1,1234 @@
+table 'Product sales'
+	lineageTag: e7d7bb0a-9ec4-4bcb-adaa-f9cafebb63a1
+
+	measure 'ATC rate' = DIVIDE(sum('Product sales'[Product Adds To Cart]), sum('Product sales'[Product Detail Views]))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 1 Core KPIs
+		lineageTag: b1ad4c98-b510-42b3-9170-29b2388aff54
+
+	/// Units / adds to cart (cart-to-purchase proxy; can exceed 100% for multi-unit carts).
+	measure 'CTP rate' = DIVIDE(sum('Product sales'[Quantity]),sum('Product sales'[Product Adds To Cart]))
+		formatString: 0.0%
+		displayFolder: 1 Core KPIs
+		lineageTag: 9917c2bc-8f98-48ae-8dc6-b511fdbc73b9
+
+	/// Units / product detail views (view-to-purchase proxy; no sessions or orders in the file).
+	measure CVR = DIVIDE(sum('Product sales'[Quantity]), sum('Product sales'[Product Detail Views]))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 1 Core KPIs
+		lineageTag: bfa61850-202f-4430-a8c0-43fbabb5ac71
+
+	measure 'Revenue %' = ```
+			
+			DIVIDE(
+			    [Product revenue_],
+			    CALCULATE( [Product Revenue_], ALLSELECTED() )
+			)
+			
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 2 Traffic Efficiency
+		lineageTag: 3c7b3d8a-cedd-45e1-a515-26e8587cabd5
+
+	measure 'Product Revenue_' = CALCULATE(sum('Product sales'[Product Revenue]))
+		formatString: €#,0.00
+		displayFolder: 1 Core KPIs
+		lineageTag: af933925-8d5f-4db5-ad8a-9621b76dc211
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure Revenue_per_view = Divide('Product sales'[Product Revenue_],sum('Product sales'[Product Detail Views]))
+		formatString: €#,0.00
+		displayFolder: 1 Core KPIs
+		lineageTag: 8822a7c3-3511-4e4e-a7c7-69f86f7bceac
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Quantity_ = CALCULATE(sum('Product sales'[Quantity]))
+		formatString: #,0.0
+		displayFolder: 1 Core KPIs
+		lineageTag: dcb29dea-a3d9-4666-8a95-6e3f27821027
+
+	measure 'PDP views' = CALCULATE(SUM('Product sales'[Product Detail Views]))
+		formatString: #,0.00
+		displayFolder: 1 Core KPIs
+		lineageTag: 308cb1b1-8bb8-4017-aa6a-55610be6d67c
+
+	measure 'Revenue % of Parent' = ```
+			
+			VAR ParentRevenue =
+			    SWITCH(
+			        TRUE(),
+			
+			        ISINSCOPE('Product sales'[Name]),
+			            CALCULATE(
+			                [Product Revenue_],
+			                REMOVEFILTERS('Product sales'[Name])
+			            ),
+			
+			        ISINSCOPE('Product Sales'[Retail Category 2]),
+			            CALCULATE(
+			                [Product Revenue_],
+			                REMOVEFILTERS('Product Sales'[Retail Category 2])
+			            ),
+			
+			        ISINSCOPE('Product Sales'[Retail Category 1]),
+			            CALCULATE(
+			                [Product Revenue_],
+			                REMOVEFILTERS('Product Sales'[Retail Category 1])
+			            ),
+			
+			        ISINSCOPE('Product Sales'[Product Type]),
+			            CALCULATE(
+			                [Product Revenue_],
+			                REMOVEFILTERS('Product Sales'[Product Type])
+			            ),
+			
+			        CALCULATE(
+			            [Product Revenue_],
+			            ALLSELECTED('Product Sales')
+			        )
+			    )
+			
+			RETURN
+			    DIVIDE(
+			        [Product Revenue_],
+			        ParentRevenue
+			    )
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 2 Traffic Efficiency
+		lineageTag: bf2d7e7d-3e74-4bb0-b12c-41720ae69908
+
+	/// Units sold divided by the number of weeks in the selected period (not only weeks with sales).
+	measure 'Avg Weekly Units' = DIVIDE([Quantity_], [Weeks in Period])
+		formatString: #,0.0
+		displayFolder: 5 Stock Risk
+		lineageTag: 44be42d4-97d7-4c2c-8228-1f4e863a1e91
+
+	/// Average selling price = revenue / units. Used instead of AOV because the file has no order count.
+	measure ASP = DIVIDE([Product Revenue_], [Quantity_])
+		formatString: €#,0.00
+		displayFolder: 1 Core KPIs
+		lineageTag: ff56a939-cec2-4b03-bdb6-3bf1a1f691f4
+
+	/// Number of weeks in the selected period (respects week slicer, ignores product filters).
+	measure 'Weeks in Period' = CALCULATE(DISTINCTCOUNT('Product sales'[Week of the Year]), ALLEXCEPT('Product sales', 'Product sales'[Week of the Year]))
+		formatString: 0
+		displayFolder: 1 Core KPIs
+		lineageTag: 67d5fdde-cfae-4642-bd6a-5297d6e1a1b3
+
+	measure 'Adds to Cart' = SUM('Product sales'[Product Adds To Cart])
+		formatString: #,0
+		displayFolder: 1 Core KPIs
+		lineageTag: 9fd33a6e-ff4e-4546-b4d0-77ebb66cda69
+
+	/// Distinct item codes (colourways) with at least one sale.
+	measure 'Products Sold' = DISTINCTCOUNT('Product sales'[Item-Code])
+		formatString: #,0
+		displayFolder: 1 Core KPIs
+		lineageTag: 322b246d-7d30-4195-9900-a1b24781f518
+
+	measure 'Avg Weekly Revenue' = DIVIDE([Product Revenue_], [Weeks in Period])
+		formatString: €#,0
+		displayFolder: 1 Core KPIs
+		lineageTag: 7e2c14ac-1f6a-439b-bb0c-99cef132c62a
+
+	/// Share of revenue within the current visual selection.
+	measure 'Revenue Share' = DIVIDE([Product Revenue_], CALCULATE([Product Revenue_], ALLSELECTED('Product sales')))
+		formatString: 0.0%
+		displayFolder: 2 Traffic Efficiency
+		lineageTag: f36f4cdf-f06e-4db8-9cb7-721bedabbd78
+
+	/// Share of product detail views (traffic) within the current visual selection.
+	measure 'View Share' = DIVIDE([PDP views], CALCULATE([PDP views], ALLSELECTED('Product sales')))
+		formatString: 0.0%
+		displayFolder: 2 Traffic Efficiency
+		lineageTag: d86e1775-da84-45d5-a68d-f6d419e5c76a
+
+	/// Revenue share / view share. Above 1 = turns traffic into revenue better than average (deserves more traffic). Below 1 = traffic is being wasted.
+	measure 'Traffic Efficiency Index' = DIVIDE([Revenue Share], [View Share])
+		formatString: 0.00
+		displayFolder: 2 Traffic Efficiency
+		lineageTag: 3ee46446-5a19-4ce7-8a13-a03a89f94c33
+
+	/// Revenue per view of the current selection with product-level filters removed (category / slicer average).
+	measure 'Benchmark RPV' = CALCULATE([Revenue_per_view], REMOVEFILTERS('Product sales'[Name], 'Product sales'[Item-Code], 'Product sales'[Family]))
+		formatString: €#,0.00
+		displayFolder: 2 Traffic Efficiency
+		lineageTag: 2a62d71f-22f4-48c1-b3c2-ac7c2b27e52d
+
+	measure 'Benchmark CVR' = CALCULATE([CVR], REMOVEFILTERS('Product sales'[Name], 'Product sales'[Item-Code], 'Product sales'[Family]))
+		formatString: 0.00%
+		displayFolder: 2 Traffic Efficiency
+		lineageTag: fd3a4329-1d80-4150-85aa-05d030baa26e
+
+	measure 'Benchmark ATC rate' = CALCULATE([ATC rate], REMOVEFILTERS('Product sales'[Name], 'Product sales'[Item-Code], 'Product sales'[Family]))
+		formatString: 0.00%
+		displayFolder: 2 Traffic Efficiency
+		lineageTag: 35cd34ec-fbe8-4e7c-b614-37f350134194
+
+	measure 'Benchmark CTP rate' = CALCULATE([CTP rate], REMOVEFILTERS('Product sales'[Name], 'Product sales'[Item-Code], 'Product sales'[Family]))
+		formatString: 0.0%
+		displayFolder: 2 Traffic Efficiency
+		lineageTag: 7709ee2d-b133-4ac9-84ea-69e8a28816e5
+
+	/// Revenue per view of everything selected on the page.
+	measure 'Site RPV' = CALCULATE([Revenue_per_view], ALLSELECTED('Product sales'))
+		formatString: €#,0.00
+		displayFolder: 2 Traffic Efficiency
+		lineageTag: f8c47fa2-4a44-4aeb-8ba1-4c03bf474f9e
+
+	/// Extra revenue if this segment's traffic earned the site-average revenue per view. Zero when already above average.
+	measure 'RPV Upside €' =
+			VAR gap = [Site RPV] - [Revenue_per_view]
+			RETURN IF(gap > 0, gap * [PDP views], 0)
+		formatString: €#,0
+		displayFolder: 2 Traffic Efficiency
+		lineageTag: 547abd9a-c280-45e5-ac1e-19c2e507bd63
+
+	measure 'Selected Week' =
+			IF(
+			    ISINSCOPE('Product sales'[Week of the Year]),
+			    SELECTEDVALUE('Product sales'[Week of the Year]),
+			    CALCULATE(MAX('Product sales'[Week of the Year]), ALLSELECTED('Product sales'))
+			)
+		formatString: 0
+		displayFolder: 3 Weekly Trading
+		lineageTag: 1a86ad66-7202-4afe-8832-5e884f7a06af
+
+	/// Revenue in the latest selected week (or the week on the axis).
+	measure 'Revenue This Week' =
+			VAR wk = [Selected Week]
+			RETURN CALCULATE([Product Revenue_], 'Product sales'[Week of the Year] = wk)
+		formatString: €#,0
+		displayFolder: 3 Weekly Trading
+		lineageTag: c5077612-73c2-488d-9383-36dea478dbe4
+
+	measure 'Revenue Prev Week' =
+			VAR wk = [Selected Week]
+			RETURN CALCULATE([Product Revenue_], 'Product sales'[Week of the Year] = wk - 1)
+		formatString: €#,0
+		displayFolder: 3 Weekly Trading
+		lineageTag: cf2a5f5b-6d79-4b01-8411-58047321fc0d
+
+	measure 'Revenue WoW %' =
+			VAR prev = [Revenue Prev Week]
+			RETURN IF(NOT ISBLANK(prev), DIVIDE([Revenue This Week] - prev, prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Weekly Trading
+		lineageTag: c6646bfc-b9b9-43c9-84ac-5f96951e3944
+
+	measure 'Revenue WoW Δ' =
+			VAR wk = [Selected Week]
+			VAR prev = CALCULATE([Product Revenue_], 'Product sales'[Week of the Year] = wk - 1)
+			VAR cur = CALCULATE([Product Revenue_], 'Product sales'[Week of the Year] = wk)
+			RETURN IF(wk > CALCULATE(MIN('Product sales'[Week of the Year]), ALLSELECTED('Product sales')), cur - prev)
+		formatString: +€#,0;-€#,0;€0
+		displayFolder: 3 Weekly Trading
+		lineageTag: f83028ae-9544-4864-8619-6beb48e487cf
+
+	/// Change in view-to-purchase rate vs previous week, in percentage points.
+	measure 'CVR WoW Δ' =
+			VAR wk = [Selected Week]
+			VAR prev = CALCULATE([CVR], 'Product sales'[Week of the Year] = wk - 1)
+			RETURN IF(NOT ISBLANK(prev), CALCULATE([CVR], 'Product sales'[Week of the Year] = wk) - prev)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 3 Weekly Trading
+		lineageTag: fc8611fe-0560-413f-9bd9-2a37b3493df5
+
+	measure 'ATC rate WoW Δ' =
+			VAR wk = [Selected Week]
+			VAR prev = CALCULATE([ATC rate], 'Product sales'[Week of the Year] = wk - 1)
+			RETURN IF(NOT ISBLANK(prev), CALCULATE([ATC rate], 'Product sales'[Week of the Year] = wk) - prev)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 3 Weekly Trading
+		lineageTag: 584bc908-07ed-4896-8c4a-ebaf978d2644
+
+	measure 'CTP rate WoW Δ' =
+			VAR wk = [Selected Week]
+			VAR prev = CALCULATE([CTP rate], 'Product sales'[Week of the Year] = wk - 1)
+			RETURN IF(NOT ISBLANK(prev), CALCULATE([CTP rate], 'Product sales'[Week of the Year] = wk) - prev)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Weekly Trading
+		lineageTag: 320587a6-0322-4c72-b68e-5d90679bd569
+
+	measure 'Views WoW %' =
+			VAR wk = [Selected Week]
+			VAR prev = CALCULATE([PDP views], 'Product sales'[Week of the Year] = wk - 1)
+			RETURN IF(NOT ISBLANK(prev), DIVIDE(CALCULATE([PDP views], 'Product sales'[Week of the Year] = wk) - prev, prev))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Weekly Trading
+		lineageTag: fdeb22e1-3ae5-4201-a46e-feb61d51a065
+
+	/// Revenue per view shrunk towards the benchmark for low-traffic products (adds 2,000 'average' views), so tiny products with lucky sales don't top the ranking.
+	measure 'Adj RPV' =
+			VAR k = 2000
+			RETURN DIVIDE([Product Revenue_] + k * [Benchmark RPV], [PDP views] + k)
+		formatString: €#,0.00
+		displayFolder: 4 PLP & Opportunity
+		lineageTag: e0cbb02e-f7a8-4c0a-8106-02be42d52eb3
+
+	/// Adjusted revenue per view x stock factor. Stock factor = 1 with 2+ weeks of cover, scales down below 2 weeks, 0 when out of stock, 0.8 when stock is unknown.
+	measure 'PLP Score' =
+			VAR cover = [Weeks of Cover]
+			VAR stockFactor =
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK([ECOM Stock Units]), 0.8,
+			        [ECOM Stock Units] <= 0, 0,
+			        cover >= 2, 1,
+			        cover / 2
+			    )
+			RETURN [Adj RPV] * stockFactor
+		formatString: #,0.00
+		displayFolder: 4 PLP & Opportunity
+		lineageTag: 2c9a8cf4-32db-4633-bf3b-4bf10f85f9f2
+
+	/// Recommended PLP position (1 = top) among the products in the current selection.
+	measure 'PLP Rank' =
+			IF(
+			    HASONEVALUE('Product sales'[Name]),
+			    RANKX(ALLSELECTED('Product sales'[Name]), [PLP Score], , DESC, Dense)
+			)
+		formatString: 0
+		displayFolder: 4 PLP & Opportunity
+		lineageTag: 1837f5ba-5ab9-49b3-b656-f7cc644d3f00
+
+	/// Rank by revenue, a proxy for how products are sorted today (best sellers first).
+	measure 'Current Rank (Revenue)' =
+			IF(
+			    HASONEVALUE('Product sales'[Name]),
+			    RANKX(ALLSELECTED('Product sales'[Name]), [Product Revenue_], , DESC, Dense)
+			)
+		formatString: 0
+		displayFolder: 4 PLP & Opportunity
+		lineageTag: 7780885c-9af9-4a01-b8cf-32ea50573c95
+
+	/// Positive = should move up the PLP versus a revenue-sorted listing.
+	measure 'Rank Change' = [Current Rank (Revenue)] - [PLP Rank]
+		formatString: +0;-0;0
+		displayFolder: 4 PLP & Opportunity
+		lineageTag: ce5fc3c3-d98d-4909-beff-002fbe26baca
+
+	/// Revenue gained if products with 5,000+ views and below-benchmark conversion reached the benchmark CVR, at their own ASP. Theoretical ceiling; assume 25-50% is realistic.
+	measure 'CVR Upside €' =
+			SUMX(
+			    VALUES('Product sales'[Name]),
+			    VAR v = [PDP views]
+			    VAR c = [CVR]
+			    VAR b = [Benchmark CVR]
+			    RETURN IF(v >= 5000 && c < b, (b - c) * v * [ASP])
+			)
+		formatString: €#,0
+		displayFolder: 4 PLP & Opportunity
+		lineageTag: 78001265-c793-44b6-a56c-6ad757983ec7
+
+	/// Rule-based next action per product.
+	measure 'Product Action' =
+			IF(
+			    HASONEVALUE('Product sales'[Name]),
+			    VAR cover = [Weeks of Cover]
+			    VAR rpvIdx = DIVIDE([Revenue_per_view], [Benchmark RPV])
+			    VAR atcIdx = DIVIDE([ATC rate], [Benchmark ATC rate])
+			    VAR ctpIdx = DIVIDE([CTP rate], [Benchmark CTP rate])
+			    VAR views = [PDP views]
+			    RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK([ECOM Stock Units]), "Check: no stock record",
+			        cover < 2 && rpvIdx >= 1, "Protect: replenish / move free stock",
+			        cover < 2, "Low stock: lower PLP position",
+			        rpvIdx >= 1.3 && [View Share] < 0.005, "Push: give more visibility",
+			        views >= 5000 && atcIdx < 0.7, "Fix PDP: low add-to-cart",
+			        views >= 5000 && ctpIdx < 0.7, "Fix cart: buyers drop out",
+			        cover > 26 && rpvIdx < 1, "Overstock: test higher slot / bundle",
+			        rpvIdx >= 1, "Maintain: performing",
+			        "Monitor"
+			    )
+			)
+		displayFolder: 4 PLP & Opportunity
+		lineageTag: bd18fd68-9d71-4bcc-8453-fd202250fa7e
+
+	/// Average weekly revenue of colourways with under 3 weeks of ECOM cover.
+	measure 'Weekly Revenue at Risk' =
+			SUMX(
+			    VALUES('Product sales'[Item-Code]),
+			    VAR c = [Weeks of Cover]
+			    RETURN IF(NOT ISBLANK([ECOM Stock Units]) && c < 3, [Avg Weekly Revenue])
+			)
+		formatString: €#,0
+		displayFolder: 5 Stock Risk
+		lineageTag: 1c724db8-f9fe-4b28-a841-daf97173bb14
+
+	/// Colourways with under 3 weeks of ECOM cover.
+	measure 'SKUs at Risk' =
+			COUNTROWS(
+			    FILTER(
+			        VALUES('Product sales'[Item-Code]),
+			        NOT ISBLANK([ECOM Stock Units]) && [Weeks of Cover] < 3
+			    )
+			)
+		formatString: #,0
+		displayFolder: 5 Stock Risk
+		lineageTag: c24f45b7-d002-440a-9ec4-1aa2753ba245
+
+	/// Free + store stock held on at-risk colourways that could be moved to ECOM.
+	measure 'Rebalance Stock for At-Risk' =
+			SUMX(
+			    VALUES('Product sales'[Item-Code]),
+			    IF(NOT ISBLANK([ECOM Stock Units]) && [Weeks of Cover] < 3, [Free Stock Units] + [Store Stock Units])
+			)
+		formatString: #,0
+		displayFolder: 5 Stock Risk
+		lineageTag: 99b2adbb-96e0-4cfa-9d83-fa746de0385f
+
+	/// ECOM units above 26 weeks of cover on colourways that are selling.
+	measure 'Overstock Units' =
+			SUMX(
+			    VALUES('Product sales'[Item-Code]),
+			    VAR c = [Weeks of Cover]
+			    RETURN IF(c > 26, [ECOM Stock Units] - 26 * [Avg Weekly Units])
+			)
+		formatString: #,0
+		displayFolder: 5 Stock Risk
+		lineageTag: 85d43f84-86ba-4457-bb3e-fa966835d837
+
+	/// Share of revenue from colourways missing in the Inventory Position sheet.
+	measure 'Revenue w/o Stock Record %' =
+			DIVIDE(
+			    SUMX(VALUES('Product sales'[Item-Code]), IF(ISBLANK([ECOM Stock Units]), [Product Revenue_])),
+			    [Product Revenue_]
+			)
+		formatString: 0.0%
+		displayFolder: 5 Stock Risk
+		lineageTag: f6b9515b-8e8b-44a7-bc4a-a4751c12ea6c
+
+	/// Smallest number of colourways that together make half of revenue.
+	measure 'SKUs for 50% Revenue' =
+			VAR t = ADDCOLUMNS(VALUES('Product sales'[Item-Code]), "@r", [Product Revenue_])
+			VAR tot = SUMX(t, [@r])
+			VAR t2 = ADDCOLUMNS(t, "@cum", VAR r = [@r] RETURN SUMX(FILTER(t, [@r] >= r), [@r]))
+			RETURN COUNTROWS(FILTER(t2, [@cum] < tot * 0.5)) + 1
+		formatString: #,0
+		displayFolder: 6 Concentration
+		lineageTag: 684724b4-a22a-42af-817f-3a5fa1ebd146
+
+	measure '% Catalogue for 50% Revenue' = DIVIDE([SKUs for 50% Revenue], [Products Sold])
+		formatString: 0.0%
+		displayFolder: 6 Concentration
+		lineageTag: 11909799-2d12-4e36-9b68-f9013cd32afb
+
+	measure 'Color TEI Fill' =
+			VAR x = [Traffic Efficiency Index]
+			RETURN SWITCH(TRUE(), ISBLANK(x), "#94A3B8", x >= 1.1, "#00A88F", x < 0.9, "#E4572E", "#B8C4D6")
+		displayFolder: 9 Formatting
+		lineageTag: 02861920-b597-408e-acd3-bc12bdbdf6d0
+
+	measure 'Color TEI Bg' =
+			VAR x = [Traffic Efficiency Index]
+			RETURN SWITCH(TRUE(), ISBLANK(x), BLANK(), x >= 1.1, "#D6F2EA", x < 0.9, "#FBE0D5", "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: e564e65f-279b-462c-90bc-5d0eaf946ca9
+
+	measure 'Color Cover Bg' =
+			VAR c = [Weeks of Cover]
+			RETURN SWITCH(TRUE(), ISBLANK(c), "#E5E7EB", c < 2, "#F8C4C4", c < 4, "#FDE7B0", c > 26, "#D6E4FF", "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: 97864f7d-4d8a-47d3-877e-5ff0ba3c05da
+
+	measure 'Color Action Bg' =
+			VAR a = [Product Action]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(a), BLANK(),
+			    LEFT(a, 7) = "Protect", "#F8C4C4",
+			    LEFT(a, 3) = "Low", "#FDE7B0",
+			    LEFT(a, 4) = "Push", "#D6F2EA",
+			    LEFT(a, 3) = "Fix", "#FDE7B0",
+			    LEFT(a, 9) = "Overstock", "#D6E4FF",
+			    LEFT(a, 5) = "Check", "#E5E7EB",
+			    "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: 9c16b744-efdc-4f79-9633-db23f03d817e
+
+	measure 'Color WoW Font' =
+			VAR d = [Revenue WoW Δ]
+			RETURN SWITCH(TRUE(), ISBLANK(d), "#334155", d >= 0, "#00A88F", "#B91C1C")
+		displayFolder: 9 Formatting
+		lineageTag: 07a0f9b1-0de5-4131-8001-8c638a666e0d
+
+	/// Weeks of cover, shown only for colourways under 3 weeks.
+	measure 'Risk: Weeks of Cover' =
+			VAR c = [Weeks of Cover]
+			RETURN IF(NOT ISBLANK([ECOM Stock Units]) && c < 3, c)
+		formatString: 0.0
+		displayFolder: 5 Stock Risk
+		lineageTag: 190a2fc3-e535-4233-a424-a66267c83595
+
+	measure 'Risk: Weekly Revenue' = IF(NOT ISBLANK([Risk: Weeks of Cover]), [Avg Weekly Revenue])
+		formatString: €#,0
+		displayFolder: 5 Stock Risk
+		lineageTag: fcf74956-759a-4077-a7f6-9fb0fd1b21a8
+
+	measure 'Risk: ECOM Stock' = IF(NOT ISBLANK([Risk: Weeks of Cover]), [ECOM Stock Units])
+		formatString: #,0
+		displayFolder: 5 Stock Risk
+		lineageTag: 87aeeb03-aaf3-404c-b52b-7d23248dbaf7
+
+	/// Stock outside ECOM that could be moved to protect sales.
+	measure 'Risk: Free + Store Stock' = IF(NOT ISBLANK([Risk: Weeks of Cover]), [Free Stock Units] + [Store Stock Units])
+		formatString: #,0
+		displayFolder: 5 Stock Risk
+		lineageTag: 02130c01-4237-4bae-801b-6219c048f895
+
+	/// Weeks of cover, shown only for colourways above 26 weeks.
+	measure 'Over: Weeks of Cover' =
+			VAR c = [Weeks of Cover]
+			RETURN IF(c > 26, c)
+		formatString: #,0
+		displayFolder: 5 Stock Risk
+		lineageTag: f98e2635-ee40-4780-b5d9-72bec6b16965
+
+	measure 'Over: Excess Units' = IF(NOT ISBLANK([Over: Weeks of Cover]), [ECOM Stock Units] - 26 * [Avg Weekly Units])
+		formatString: #,0
+		displayFolder: 5 Stock Risk
+		lineageTag: a425c0ff-ee11-4d8b-9397-534f22a329ff
+
+	measure 'Over: Weekly Units' = IF(NOT ISBLANK([Over: Weeks of Cover]), [Avg Weekly Units])
+		formatString: #,0.0
+		displayFolder: 5 Stock Risk
+		lineageTag: 7823501f-f3b0-4633-b9b9-133b936f3c95
+
+	measure 'Over: Revenue per View' = IF(NOT ISBLANK([Over: Weeks of Cover]), [Revenue_per_view])
+		formatString: €#,0.00
+		displayFolder: 5 Stock Risk
+		lineageTag: f0255a6e-e257-4304-a20f-65e4e7421c2f
+
+	measure 'CVR Upside (opportunities only)' =
+			VAR u = [CVR Upside €]
+			RETURN IF(u > 0, u)
+		formatString: €#,0
+		displayFolder: 4 PLP & Opportunity
+		lineageTag: 03f45f38-822f-4f6e-88c6-dfc8da367076
+
+	measure 'Fcst: Actual Revenue' =
+			VAR wk = SELECTEDVALUE('Forecast Week'[Week])
+			RETURN IF(wk <= 19, CALCULATE([Product Revenue_], 'Product sales'[Week of the Year] = wk))
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: 42da9393-fecd-4f1a-bfbd-2e5f53e6d28a
+
+	/// Linear trend fitted on weeks 15-19 for the current selection, projected to weeks 20-23. Naive: no seasonality or campaign calendar.
+	measure 'Fcst: Trend' =
+			VAR wk = SELECTEDVALUE('Forecast Week'[Week])
+			VAR pts =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(VALUES('Product sales'[Week of the Year]), REMOVEFILTERS('Product sales'[Week of the Year])),
+			        "@x", 'Product sales'[Week of the Year],
+			        "@y", CALCULATE([Product Revenue_])
+			    )
+			VAR fit = LINESTX(pts, [@y], [@x])
+			RETURN IF(NOT ISBLANK(wk), MAXX(fit, [Intercept] + [Slope1] * wk))
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: ac2c1dac-9d4a-4dd5-9680-134b49f26e1d
+
+	/// 1.5 x standard error of the trend residuals (rough ~85% band).
+	measure 'Fcst: Error Margin' =
+			VAR pts =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(VALUES('Product sales'[Week of the Year]), REMOVEFILTERS('Product sales'[Week of the Year])),
+			        "@x", 'Product sales'[Week of the Year],
+			        "@y", CALCULATE([Product Revenue_])
+			    )
+			VAR fit = LINESTX(pts, [@y], [@x])
+			RETURN 1.5 * MAXX(fit, [StandardError])
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: 727b4f14-2740-4174-abea-11d0dbc9ae9e
+
+	/// Trend forecast for weeks 20-23 (joins the actual line at week 19).
+	measure 'Fcst: Revenue Forecast' =
+			VAR wk = SELECTEDVALUE('Forecast Week'[Week])
+			RETURN SWITCH(TRUE(), wk = 19, [Fcst: Actual Revenue], wk > 19, [Fcst: Trend])
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: 9aec4385-72ea-4dd3-9bf3-c8c552a19669
+
+	measure 'Fcst: Forecast Low' =
+			VAR wk = SELECTEDVALUE('Forecast Week'[Week])
+			RETURN IF(wk > 19, [Fcst: Trend] - [Fcst: Error Margin])
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: 28fc3e13-2813-4922-94a9-9ea3a51be8a2
+
+	measure 'Fcst: Forecast High' =
+			VAR wk = SELECTEDVALUE('Forecast Week'[Week])
+			RETURN IF(wk > 19, [Fcst: Trend] + [Fcst: Error Margin])
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: 3345308a-1083-4002-89fc-d24b90cc92a2
+
+	/// Revenue lost in a future week because colourways run out of ECOM stock at today's sales rate (no replenishment).
+	measure 'Fcst: Lost Sales (stock-outs)' =
+			VAR wk = SELECTEDVALUE('Forecast Week'[Week])
+			VAR k = wk - 19
+			RETURN IF(
+			    k > 0,
+			    SUMX(
+			        VALUES('Product sales'[Item-Code]),
+			        VAR stock = [ECOM Stock Units]
+			        VAR cover = [Weeks of Cover]
+			        VAR outShare = MAX(0, MIN(1, k - cover))
+			        RETURN IF(NOT ISBLANK(stock), outShare * [Avg Weekly Revenue])
+			    )
+			)
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: 27ca8d2f-a17b-4635-b467-92290352bfad
+
+	/// Trend forecast minus revenue lost to stock-outs.
+	measure 'Fcst: Do Nothing' =
+			VAR wk = SELECTEDVALUE('Forecast Week'[Week])
+			RETURN SWITCH(TRUE(), wk = 19, [Fcst: Actual Revenue], wk > 19, [Fcst: Trend] - [Fcst: Lost Sales (stock-outs)])
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: be70d0ff-d0e8-448b-bac0-b099c71ce702
+
+	/// Trend with stock protected (priority 1) plus the cart fix and PLP re-ranking (priorities 2-3: ~EUR 9.5k + 6k a week = +1.4% of revenue) ramping up 25% per week.
+	measure 'Fcst: With Actions' =
+			VAR wk = SELECTEDVALUE('Forecast Week'[Week])
+			VAR ramp = MIN(1, (wk - 19) * 0.25)
+			RETURN SWITCH(TRUE(), wk = 19, [Fcst: Actual Revenue], wk > 19, [Fcst: Trend] * (1 + 0.014 * ramp))
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: 355bdd44-d474-4e69-a8bc-e8ce7fd59c99
+
+	measure 'Fcst: Next 4 Wks Trend' = SUMX(FILTER(ALL('Forecast Week'[Week]), 'Forecast Week'[Week] > 19), [Fcst: Trend])
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: 3e1e69bc-6ee1-4ef5-89d9-3054a072c70a
+
+	measure 'Fcst: Next 4 Wks Lost Sales' = SUMX(FILTER(ALL('Forecast Week'[Week]), 'Forecast Week'[Week] > 19), [Fcst: Lost Sales (stock-outs)])
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: 458da4d3-dee4-4c0b-bfe5-be76c467e81e
+
+	measure 'Fcst: Next 4 Wks Do Nothing' = SUMX(FILTER(ALL('Forecast Week'[Week]), 'Forecast Week'[Week] > 19), [Fcst: Do Nothing])
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: 3a9ae530-c0ea-424b-ae82-f0b67b2745c7
+
+	measure 'Fcst: Next 4 Wks With Actions' = SUMX(FILTER(ALL('Forecast Week'[Week]), 'Forecast Week'[Week] > 19), [Fcst: With Actions])
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: ca269d59-2e97-41e0-bd08-85f999226649
+
+	/// With Actions minus Do Nothing over weeks 20-23.
+	measure 'Fcst: Value of Acting (4 wks)' = [Fcst: Next 4 Wks With Actions] - [Fcst: Next 4 Wks Do Nothing]
+		formatString: +€#,0;-€#,0
+		displayFolder: 7 Forecast
+		lineageTag: 5941eb63-3dae-4e2b-89ca-d80aba5b4496
+
+	/// Slope of the linear trend: revenue change per week.
+	measure 'Fcst: Weekly Growth Trend' =
+			VAR pts =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(VALUES('Product sales'[Week of the Year]), REMOVEFILTERS('Product sales'[Week of the Year])),
+			        "@x", 'Product sales'[Week of the Year],
+			        "@y", CALCULATE([Product Revenue_])
+			    )
+			RETURN MAXX(LINESTX(pts, [@y], [@x]), [Slope1])
+		formatString: +€#,0;-€#,0
+		displayFolder: 7 Forecast
+		lineageTag: ef2f1a6d-c913-4632-8d91-93ed7bd68c39
+
+	/// Week in which ECOM stock runs out at the current sales rate (shown when within 8 weeks).
+	measure 'Projected Stock-out Week' =
+			VAR c = [Weeks of Cover]
+			RETURN IF(NOT ISBLANK([ECOM Stock Units]) && c < 8, 19 + ROUNDUP(c, 0))
+		formatString: "W"0
+		displayFolder: 5 Stock Risk
+		lineageTag: ed5eef8f-7c75-4118-8468-4948e772870c
+
+	measure 'SKUs Out Within 4 Wks' = COUNTROWS(FILTER(VALUES('Product sales'[Item-Code]), NOT ISBLANK([ECOM Stock Units]) && [Weeks of Cover] < 4))
+		formatString: #,0
+		displayFolder: 5 Stock Risk
+		lineageTag: 6da7092d-6dcb-4d2a-8eb4-9dabe1ce7156
+
+	/// Revenue change between the first and last selected week, split into traffic x add-to-basket x basket-to-purchase x price (log decomposition; the four parts add up exactly to the change).
+	measure 'Revenue Driver €' =
+			VAR w0 = CALCULATE(MIN('Product sales'[Week of the Year]), ALLSELECTED('Product sales'[Week of the Year]))
+			VAR w1 = CALCULATE(MAX('Product sales'[Week of the Year]), ALLSELECTED('Product sales'[Week of the Year]))
+			VAR v0 = CALCULATE([PDP views], 'Product sales'[Week of the Year] = w0)
+			VAR v1 = CALCULATE([PDP views], 'Product sales'[Week of the Year] = w1)
+			VAR a0 = CALCULATE([Adds to Cart], 'Product sales'[Week of the Year] = w0)
+			VAR a1 = CALCULATE([Adds to Cart], 'Product sales'[Week of the Year] = w1)
+			VAR u0 = CALCULATE([Quantity_], 'Product sales'[Week of the Year] = w0)
+			VAR u1 = CALCULATE([Quantity_], 'Product sales'[Week of the Year] = w1)
+			VAR r0 = CALCULATE([Product Revenue_], 'Product sales'[Week of the Year] = w0)
+			VAR r1 = CALCULATE([Product Revenue_], 'Product sales'[Week of the Year] = w1)
+			VAR k = DIVIDE(r1 - r0, LN(DIVIDE(r1, r0)))
+			VAR f = SWITCH(SELECTEDVALUE('Revenue Driver'[Order]),
+			    1, LN(DIVIDE(v1, v0)),
+			    2, LN(DIVIDE(DIVIDE(a1, v1), DIVIDE(a0, v0))),
+			    3, LN(DIVIDE(DIVIDE(u1, a1), DIVIDE(u0, a0))),
+			    4, LN(DIVIDE(DIVIDE(r1, u1), DIVIDE(r0, u0))))
+			RETURN IF(w1 > w0 && r0 > 0 && r1 > 0 && r1 <> r0, k * f)
+		formatString: +€#,0;-€#,0
+		displayFolder: 8 Decomposition
+		lineageTag: a3433fa1-23b2-4ced-881b-9cd63b9664be
+
+	/// Revenue per view for all sub-categories and products (keeps week and category slicers). The €0.63 baseline.
+	measure 'Baseline RPV (site)' = CALCULATE([Revenue_per_view], REMOVEFILTERS('Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code]))
+		formatString: €#,0.00
+		displayFolder: 8 Decomposition
+		lineageTag: aa74dd54-6777-4dca-a48e-f5fe1a5beae5
+
+	/// Share of revenue vs all sub-categories, so it does not rebase when a visual hides small categories.
+	measure 'Revenue Share (site)' = DIVIDE([Product Revenue_], CALCULATE([Product Revenue_], REMOVEFILTERS('Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code])))
+		formatString: 0.0%
+		displayFolder: 8 Decomposition
+		lineageTag: b9428837-558c-42b8-8bf0-90b9a6d0e325
+
+	measure 'Color RPV Fill' =
+			VAR i = DIVIDE([Revenue_per_view], [Baseline RPV (site)])
+			RETURN SWITCH(TRUE(), ISBLANK(i), "#94A3B8", i >= 1.1, "#00A88F", i < 0.9, "#E4572E", "#B8C4D6")
+		displayFolder: 9 Formatting
+		lineageTag: a1838eb2-1d82-4fe1-af31-ae69877120ac
+
+	measure 'Baseline ATC rate' = CALCULATE([ATC rate], REMOVEFILTERS('Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code]))
+		formatString: 0.00%
+		displayFolder: 8 Decomposition
+		lineageTag: 526e3c18-f859-42c4-a025-76da25554c75
+
+	measure 'Baseline CTP rate' = CALCULATE([CTP rate], REMOVEFILTERS('Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code]))
+		formatString: 0.0%
+		displayFolder: 8 Decomposition
+		lineageTag: 0b9d6c17-8bee-414f-bbce-d503b703249c
+
+	measure 'Baseline ASP' = CALCULATE([ASP], REMOVEFILTERS('Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code]))
+		formatString: €#,0
+		displayFolder: 8 Decomposition
+		lineageTag: 3f43554c-abdc-44aa-9ce5-a1ee52faa667
+
+	/// Extra revenue if this segment earned one cent more per product view: big segments win even from small improvements.
+	measure 'Value of +1c per View' = [PDP views] * 0.01
+		formatString: €#,0
+		displayFolder: 8 Decomposition
+		lineageTag: 69d00d23-9cf6-4a08-99eb-634f302784b1
+
+	measure 'Color RPV Bg' =
+			VAR i = DIVIDE([Revenue_per_view], [Baseline RPV (site)])
+			RETURN SWITCH(TRUE(), ISBLANK(i), BLANK(), i >= 1.1, "#D6F2EA", i < 0.9, "#FBE0D5", "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: d1839cb9-2974-42e4-b323-feb147b20a80
+
+	measure 'Color ATC Bg' =
+			VAR i = DIVIDE([ATC rate], [Baseline ATC rate])
+			RETURN SWITCH(TRUE(), ISBLANK(i), BLANK(), i >= 1.1, "#D6F2EA", i < 0.9, "#FBE0D5", "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: d23fb697-9446-44c8-a603-2cbfb0d7ef50
+
+	measure 'Color CTP Bg' =
+			VAR i = DIVIDE([CTP rate], [Baseline CTP rate])
+			RETURN SWITCH(TRUE(), ISBLANK(i), BLANK(), i >= 1.1, "#D6F2EA", i < 0.9, "#FBE0D5", "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: ce89815b-aca1-4591-a4f0-b46cd40a41dc
+
+	measure 'Color ASP Bg' =
+			VAR i = DIVIDE([ASP], [Baseline ASP])
+			RETURN SWITCH(TRUE(), ISBLANK(i), BLANK(), i >= 1.1, "#D6F2EA", i < 0.9, "#FBE0D5", "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: 76bdd850-8324-4de2-bedd-a03ac5fb3c4a
+
+	/// Adds to cart / product detail views.
+	/// Product-week rows after cleaning.
+	measure 'DQ Rows' = COUNTROWS(ALL('Product sales'))
+		formatString: #,0
+		displayFolder: 0 Data Quality
+		lineageTag: daed3b71-59cb-45c7-b6e0-e8c05c7f618b
+
+	measure 'DQ Duplicate Rows' = COUNTROWS(ALL('Product sales')) - COUNTROWS(ALL('Product sales'[Item-Code], 'Product sales'[Week of the Year]))
+		formatString: #,0
+		displayFolder: 0 Data Quality
+		lineageTag: 298a48a4-33b4-413e-bed8-19f9be60d862
+
+	measure 'DQ Adds > Views' = COUNTROWS(FILTER(ALL('Product sales'), 'Product sales'[Product Adds To Cart] > 'Product sales'[Product Detail Views])) + 0
+		formatString: #,0
+		displayFolder: 0 Data Quality
+		lineageTag: 9e9ac546-9564-47fb-8c00-5ffe6095c852
+
+	measure 'DQ Units > Adds' = COUNTROWS(FILTER(ALL('Product sales'), 'Product sales'[Quantity] > 'Product sales'[Product Adds To Cart])) + 0
+		formatString: #,0
+		displayFolder: 0 Data Quality
+		lineageTag: 21c2dca3-17c8-4b66-9d78-c1ff65f70b40
+
+	measure 'DQ Sales Zero Views' = COUNTROWS(FILTER(ALL('Product sales'), 'Product sales'[Quantity] > 0 && 'Product sales'[Product Detail Views] = 0)) + 0
+		formatString: #,0
+		displayFolder: 0 Data Quality
+		lineageTag: a54b4a6f-3621-4103-ad40-5a02f0372ce3
+
+	/// Rows with views but no sales. Zero means the export only lists products that sold.
+	measure 'DQ Zero-Sale Rows' = COUNTROWS(FILTER(ALL('Product sales'), 'Product sales'[Quantity] = 0 || ISBLANK('Product sales'[Quantity]))) + 0
+		formatString: #,0
+		displayFolder: 0 Data Quality
+		lineageTag: 9ab866ba-e9d5-42cb-8188-1be6935e76be
+
+	measure 'DQ Sold w/o Stock Record' = CALCULATE(COUNTROWS(FILTER(VALUES('Product sales'[Item-Code]), ISBLANK([ECOM Stock Units]))), ALL('Product sales')) + 0
+		formatString: #,0
+		displayFolder: 0 Data Quality
+		lineageTag: dbf6ea06-d851-42a3-862e-5e330279b933
+
+	measure 'DQ Revenue w/o Stock Record %' = CALCULATE([Revenue w/o Stock Record %], ALL('Product sales'))
+		formatString: 0.0%
+		displayFolder: 0 Data Quality
+		lineageTag: 4632352d-21cb-48d5-b70e-4d21e99f2aa6
+
+	measure 'DQ Unsold Online Stock %' = DIVIDE([Unsold ECOM Stock], CALCULATE(SUM('Inventory Position'[ECOM Stock]), REMOVEFILTERS('Inventory Position')))
+		formatString: 0.0%
+		displayFolder: 0 Data Quality
+		lineageTag: 551a93e4-f69e-4d3b-ba96-f4b4df7f65f8
+
+	/// Orbit 360 cart adds in week 19 vs its weekly average in weeks 15-18.
+	measure 'DQ Week-19 Cart Spike' =
+			VAR q = FILTER(ALL('Product sales'[Name]), CONTAINSSTRING('Product sales'[Name], "ORBIT 360"))
+			VAR a19 = CALCULATE(SUM('Product sales'[Product Adds To Cart]), ALL('Product sales'), q, 'Product sales'[Week of the Year] = 19)
+			VAR a0 = CALCULATE(SUM('Product sales'[Product Adds To Cart]), ALL('Product sales'), q, 'Product sales'[Week of the Year] <= 18) / 4
+			RETURN DIVIDE(a19, a0)
+		formatString: 0.0"×"
+		displayFolder: 0 Data Quality
+		lineageTag: 28c4cf04-1e58-4ada-b736-4a9824cbb3c3
+
+	measure 'DQ Result' =
+			VAR o = SELECTEDVALUE('Data Check'[Order])
+			RETURN SWITCH(o,
+			    1, FORMAT([DQ Rows], "#,0"),
+			    2, FORMAT([DQ Duplicate Rows], "#,0"),
+			    3, FORMAT([DQ Adds > Views], "#,0"),
+			    4, FORMAT([DQ Units > Adds], "#,0"),
+			    5, FORMAT([DQ Sales Zero Views], "#,0"),
+			    6, FORMAT([DQ Zero-Sale Rows], "#,0"),
+			    7, FORMAT([DQ Sold w/o Stock Record], "#,0") & " products",
+			    8, FORMAT([DQ Revenue w/o Stock Record %], "0%"),
+			    9, FORMAT([Unsold SKUs], "#,0") & " products",
+			    10, FORMAT([DQ Unsold Online Stock %], "0%"),
+			    11, "Not given",
+			    12, FORMAT([DQ Week-19 Cart Spike], "0.0") & "× normal",
+			    13, "Fixed", 14, "Fixed", 15, "1 removed", 16, "Fixed")
+		displayFolder: 0 Data Quality
+		lineageTag: a6490588-d2d8-45af-aecf-f967a0204e0f
+
+	measure 'DQ Status' =
+			VAR o = SELECTEDVALUE('Data Check'[Order])
+			RETURN SWITCH(o,
+			    1, "Info",
+			    2, IF([DQ Duplicate Rows] = 0, "OK", "Issue"),
+			    3, IF([DQ Adds > Views] = 0, "OK", "Issue"),
+			    4, IF([DQ Units > Adds] = 0, "OK", "Warning"),
+			    5, IF([DQ Sales Zero Views] = 0, "OK", "Warning"),
+			    6, IF([DQ Zero-Sale Rows] = 0, "Issue", "OK"),
+			    7, IF([DQ Sold w/o Stock Record] = 0, "OK", "Issue"),
+			    8, IF([DQ Revenue w/o Stock Record %] < 0.02, "OK", "Issue"),
+			    9, "Warning",
+			    10, IF([DQ Unsold Online Stock %] < 0.2, "OK", "Warning"),
+			    11, "Issue",
+			    12, IF([DQ Week-19 Cart Spike] < 1.5, "OK", "Issue"),
+			    13, "Fixed", 14, "Fixed", 15, "Fixed", 16, "Fixed")
+		displayFolder: 0 Data Quality
+		lineageTag: 444128e2-0051-4711-9af8-73a56d15088d
+
+	/// Number of checks with status Issue: questions to raise with the data owner.
+	measure 'DQ Open Issues' = COUNTROWS(FILTER(ALL('Data Check'[Order]), CALCULATE([DQ Status]) = "Issue"))
+		formatString: #,0
+		displayFolder: 0 Data Quality
+		lineageTag: 93c238c8-ab7c-4a27-9467-1ba960feebf0
+
+	measure 'Color DQ Bg' = SWITCH([DQ Status], "OK", "#D6F2EA", "Fixed", "#D6E4FF", "Warning", "#FDE7B0", "Issue", "#FBE0D5", BLANK())
+		displayFolder: 9 Formatting
+		lineageTag: 0ac2bffa-0cd1-4283-a0ff-d369fcc0aa67
+
+	/// Actual revenue on the forecast week axis (weeks 15-19).
+	measure 'Fcst: Next 4 Wks Revenue (Views x RPV) Label' = FORMAT([Fcst: Next 4 Wks Revenue (Views x RPV)] / 1000000, "€0.00") & "M"
+		displayFolder: 7 Forecast
+		lineageTag: cc5d885d-31ac-440a-86b8-a400bee0f7e0
+
+	measure 'Fcst: Next 4 Wks Trend Label' = FORMAT([Fcst: Next 4 Wks Trend] / 1000000, "€0.00") & "M"
+		displayFolder: 7 Forecast
+		lineageTag: df710f83-f690-4a88-8a6c-07d7c0129ca8
+
+	measure 'Fcst: Views Actual' =
+			VAR wk = SELECTEDVALUE('Forecast Week'[Week])
+			RETURN IF(wk <= 19, CALCULATE([PDP views], 'Product sales'[Week of the Year] = wk))
+		formatString: #,0
+		displayFolder: 7 Forecast
+		lineageTag: fc5d21c4-9104-4dff-a317-c178b14ace0c
+
+	/// Linear regression of weekly product views on week number (weeks 15-19), fitted and projected to week 23.
+	measure 'Fcst: Views Trend' =
+			VAR wk = SELECTEDVALUE('Forecast Week'[Week])
+			VAR pts =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(VALUES('Product sales'[Week of the Year]), REMOVEFILTERS('Product sales'[Week of the Year])),
+			        "@x", 'Product sales'[Week of the Year],
+			        "@y", CALCULATE([PDP views])
+			    )
+			VAR fit = LINESTX(pts, [@y], [@x])
+			RETURN IF(NOT ISBLANK(wk), MAXX(fit, [Intercept] + [Slope1] * wk))
+		formatString: #,0
+		displayFolder: 7 Forecast
+		lineageTag: 7dd9856c-ed56-4532-9092-7c2d06de185f
+
+	measure 'Fcst: RPV Actual' =
+			VAR wk = SELECTEDVALUE('Forecast Week'[Week])
+			RETURN IF(wk <= 19, CALCULATE([Revenue_per_view], 'Product sales'[Week of the Year] = wk))
+		formatString: €#,0.000
+		displayFolder: 7 Forecast
+		lineageTag: 15d47a4e-9be9-4738-89f8-4b1efca25227
+
+	/// Linear regression of weekly revenue per view on week number (weeks 15-19), fitted and projected to week 23.
+	measure 'Fcst: RPV Trend' =
+			VAR wk = SELECTEDVALUE('Forecast Week'[Week])
+			VAR pts =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(VALUES('Product sales'[Week of the Year]), REMOVEFILTERS('Product sales'[Week of the Year])),
+			        "@x", 'Product sales'[Week of the Year],
+			        "@y", CALCULATE([Revenue_per_view])
+			    )
+			VAR fit = LINESTX(pts, [@y], [@x])
+			RETURN IF(NOT ISBLANK(wk), MAXX(fit, [Intercept] + [Slope1] * wk))
+		formatString: €#,0.000
+		displayFolder: 7 Forecast
+		lineageTag: 5e9b7e33-412d-48d8-a9c5-2fc8f6aa64f8
+
+	/// Revenue forecast built from its two drivers: views trend x revenue-per-view trend.
+	measure 'Fcst: Revenue (Views x RPV)' = IF(NOT ISBLANK(SELECTEDVALUE('Forecast Week'[Week])), [Fcst: Views Trend] * [Fcst: RPV Trend])
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: a690ee03-7d62-4443-916c-4bc57c4672ec
+
+	measure 'Fcst: Views Slope' =
+			VAR pts =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(VALUES('Product sales'[Week of the Year]), REMOVEFILTERS('Product sales'[Week of the Year])),
+			        "@x", 'Product sales'[Week of the Year],
+			        "@y", CALCULATE([PDP views])
+			    )
+			VAR fit = LINESTX(pts, [@y], [@x])
+			RETURN MAXX(fit, [Slope1])
+		formatString: +#,0;-#,0
+		displayFolder: 7 Forecast
+		lineageTag: 24f34a0d-5a57-45a5-8b1d-e3574b317d8c
+
+	measure 'Fcst: RPV Slope' =
+			VAR pts =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(VALUES('Product sales'[Week of the Year]), REMOVEFILTERS('Product sales'[Week of the Year])),
+			        "@x", 'Product sales'[Week of the Year],
+			        "@y", CALCULATE([Revenue_per_view])
+			    )
+			VAR fit = LINESTX(pts, [@y], [@x])
+			RETURN MAXX(fit, [Slope1])
+		formatString: +€#,0.000;-€#,0.000
+		displayFolder: 7 Forecast
+		lineageTag: a3197c6e-cb95-4fc7-9117-62a6c430f27c
+
+	/// R squared: share of the week-to-week variation the straight line explains (0 = none, 1 = all).
+	measure 'Fcst: Views R2' =
+			VAR pts =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(VALUES('Product sales'[Week of the Year]), REMOVEFILTERS('Product sales'[Week of the Year])),
+			        "@x", 'Product sales'[Week of the Year],
+			        "@y", CALCULATE([PDP views])
+			    )
+			VAR fit = LINESTX(pts, [@y], [@x])
+			RETURN MAXX(fit, [CoefficientOfDetermination])
+		formatString: 0.00
+		displayFolder: 7 Forecast
+		lineageTag: 3750435e-8e26-40e1-928f-d4744bb967c6
+
+	measure 'Fcst: RPV R2' =
+			VAR pts =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(VALUES('Product sales'[Week of the Year]), REMOVEFILTERS('Product sales'[Week of the Year])),
+			        "@x", 'Product sales'[Week of the Year],
+			        "@y", CALCULATE([Revenue_per_view])
+			    )
+			VAR fit = LINESTX(pts, [@y], [@x])
+			RETURN MAXX(fit, [CoefficientOfDetermination])
+		formatString: 0.00
+		displayFolder: 7 Forecast
+		lineageTag: 1fe735e2-8530-46b1-8eda-21e8d8ac0d00
+
+	measure 'Fcst: Revenue R2' =
+			VAR pts =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(VALUES('Product sales'[Week of the Year]), REMOVEFILTERS('Product sales'[Week of the Year])),
+			        "@x", 'Product sales'[Week of the Year],
+			        "@y", CALCULATE([Product Revenue_])
+			    )
+			VAR fit = LINESTX(pts, [@y], [@x])
+			RETURN MAXX(fit, [CoefficientOfDetermination])
+		formatString: 0.00
+		displayFolder: 7 Forecast
+		lineageTag: 834bf6c2-906b-4c28-a8a4-a13768684e0a
+
+	measure 'Fcst: Next 4 Wks Views' = SUMX(FILTER(ALL('Forecast Week'[Week]), 'Forecast Week'[Week] > 19), [Fcst: Views Trend])
+		formatString: #,0
+		displayFolder: 7 Forecast
+		lineageTag: 811e0f6b-a188-4c15-b176-e6f3207fe21b
+
+	measure 'Fcst: Next 4 Wks Revenue (Views x RPV)' = SUMX(FILTER(ALL('Forecast Week'[Week]), 'Forecast Week'[Week] > 19), [Fcst: Revenue (Views x RPV)])
+		formatString: €#,0
+		displayFolder: 7 Forecast
+		lineageTag: 26485a1a-512a-4968-9b45-2361e2360e90
+
+	measure 'Baseline CVR' = CALCULATE([CVR], REMOVEFILTERS('Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code]))
+		formatString: 0.00%
+		displayFolder: 8 Decomposition
+		lineageTag: d40870dc-504b-4428-bbb0-fb5e6a2aab4d
+
+	measure 'Color CVR Bg' =
+			VAR i = DIVIDE([CVR], [Baseline CVR])
+			RETURN SWITCH(TRUE(), ISBLANK(i), BLANK(), i >= 1.1, "#D6F2EA", i < 0.9, "#FBE0D5", "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: 0f1e1df8-e528-4b74-bbfb-32c196b32775
+
+	measure 'Revenue This Week Label' = FORMAT([Revenue This Week], "€#,0")
+		displayFolder: 3 Weekly Trading
+		lineageTag: 84be547f-9f85-4a0c-ac49-3326ed2a2d84
+
+	measure 'DQ Rows Label' = FORMAT([DQ Rows], "#,0")
+		displayFolder: 0 Data Quality
+		lineageTag: ab393978-08d6-4b23-959b-15b3b0dd8e3e
+
+	measure 'Revenue €k' = DIVIDE([Product Revenue_], 1000)
+		formatString: €#,0
+		displayFolder: 3 Weekly Trading
+		lineageTag: ad016e73-9a0b-4be4-a3c4-7a879771749b
+
+	measure 'Fill ATC' =
+			VAR i = DIVIDE([ATC rate], [Baseline ATC rate])
+			RETURN SWITCH(TRUE(), ISBLANK(i), "#B8C4D6", i >= 1.1, "#00A88F", i <= 0.9, "#E4572E", "#B8C4D6")
+		displayFolder: 9 Formatting
+		lineageTag: 79e16b41-b20b-4c06-84ab-81cb50c9f183
+
+	measure 'Fill CTP' =
+			VAR i = DIVIDE([CTP rate], [Baseline CTP rate])
+			RETURN SWITCH(TRUE(), ISBLANK(i), "#B8C4D6", i >= 1.1, "#00A88F", i <= 0.9, "#E4572E", "#B8C4D6")
+		displayFolder: 9 Formatting
+		lineageTag: 3a79373d-32c2-4f43-bbcc-0f05848aaef3
+
+	measure 'Fill CVR' =
+			VAR i = DIVIDE([CVR], [Baseline CVR])
+			RETURN SWITCH(TRUE(), ISBLANK(i), "#B8C4D6", i >= 1.1, "#00A88F", i <= 0.9, "#E4572E", "#B8C4D6")
+		displayFolder: 9 Formatting
+		lineageTag: b2c9bb0f-f5d6-4cba-ac71-dbdbaf9439a3
+
+	measure 'Fill RPV' =
+			VAR i = DIVIDE([Revenue_per_view], [Baseline RPV (site)])
+			RETURN SWITCH(TRUE(), ISBLANK(i), "#B8C4D6", i >= 1.1, "#00A88F", i <= 0.9, "#E4572E", "#B8C4D6")
+		displayFolder: 9 Formatting
+		lineageTag: 315b9b9f-775f-4d3c-8c4a-aa70e6585561
+
+	measure 'Site ATC rate' = CALCULATE([ATC rate], REMOVEFILTERS('Product sales'[Product Type], 'Product sales'[Product Gender], 'Product sales'[Retail Category 1], 'Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code]))
+		formatString: 0.00%
+		displayFolder: 8 Decomposition
+		lineageTag: c4e6f330-628a-4006-9e3c-f5628c4a2e91
+
+	measure 'Site CTP rate' = CALCULATE([CTP rate], REMOVEFILTERS('Product sales'[Product Type], 'Product sales'[Product Gender], 'Product sales'[Retail Category 1], 'Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code]))
+		formatString: 0.0%
+		displayFolder: 8 Decomposition
+		lineageTag: 7cbac8ab-0f2c-4b0a-8b33-75e2d99535ac
+
+	measure 'Site CVR' = CALCULATE([CVR], REMOVEFILTERS('Product sales'[Product Type], 'Product sales'[Product Gender], 'Product sales'[Retail Category 1], 'Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code]))
+		formatString: 0.00%
+		displayFolder: 8 Decomposition
+		lineageTag: 8ae9b2d3-dfc6-4e80-9f30-b5359a86dac9
+
+	measure 'Site RPV (all)' = CALCULATE([Revenue_per_view], REMOVEFILTERS('Product sales'[Product Type], 'Product sales'[Product Gender], 'Product sales'[Retail Category 1], 'Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code]))
+		formatString: €#,0.00
+		displayFolder: 8 Decomposition
+		lineageTag: 143733a7-8a6d-49f1-9d55-4b238b06ba14
+
+	measure 'Revenue Share (all)' = DIVIDE([Product Revenue_], CALCULATE([Product Revenue_], REMOVEFILTERS('Product sales'[Product Type], 'Product sales'[Product Gender], 'Product sales'[Retail Category 1], 'Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code])))
+		formatString: 0.0%
+		displayFolder: 8 Decomposition
+		lineageTag: 7b15b19e-265a-42d2-abd6-48f3df66db85
+
+	measure 'Color ATC vs Site' =
+			VAR i = DIVIDE([ATC rate], [Site ATC rate])
+			RETURN SWITCH(TRUE(), ISBLANK(i), BLANK(), i >= 1.1, "#D6F2EA", i <= 0.9, "#FBE0D5", "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: 4fe5475b-a140-4685-a1df-1b2a30c1bbc8
+
+	measure 'Color CTP vs Site' =
+			VAR i = DIVIDE([CTP rate], [Site CTP rate])
+			RETURN SWITCH(TRUE(), ISBLANK(i), BLANK(), i >= 1.1, "#D6F2EA", i <= 0.9, "#FBE0D5", "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: d9e1c2ef-1694-417a-bb57-3a02fd51cea3
+
+	measure 'Color CVR vs Site' =
+			VAR i = DIVIDE([CVR], [Site CVR])
+			RETURN SWITCH(TRUE(), ISBLANK(i), BLANK(), i >= 1.1, "#D6F2EA", i <= 0.9, "#FBE0D5", "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: c758b4b0-df98-4e72-9e2a-a25f97d78cd2
+
+	measure 'Color RPV vs Site' =
+			VAR i = DIVIDE([Revenue_per_view], [Site RPV (all)])
+			RETURN SWITCH(TRUE(), ISBLANK(i), BLANK(), i >= 1.1, "#D6F2EA", i <= 0.9, "#FBE0D5", "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: 67a53343-932c-4121-a13e-47f87b2ad29d
+
+	measure 'View Share (all)' = DIVIDE([PDP views], CALCULATE([PDP views], REMOVEFILTERS('Product sales'[Product Type], 'Product sales'[Product Gender], 'Product sales'[Retail Category 1], 'Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code])))
+		formatString: 0.0%
+		displayFolder: 8 Decomposition
+		lineageTag: d79e2ce5-7396-4621-a00b-93d19e4ad5f8
+
+	measure 'Color View Share' = IF([View Share (all)] > [Revenue Share (all)] * 1.1, "#E4572E", "#1E293B")
+		displayFolder: 8 Decomposition
+		lineageTag: f1a4e419-fa07-417c-9fd2-404a4ba4d0ae
+
+	/// Units sold divided by units sold plus online stock left, products with a stock record only. Confirm the business definition.
+	measure Sell-through =
+			VAR t = ADDCOLUMNS(VALUES('Product sales'[Item-Code]), "@u", [Quantity_], "@s", [ECOM Stock Units])
+			VAR f = FILTER(t, NOT ISBLANK([@s]))
+			RETURN DIVIDE(SUMX(f, [@u]), SUMX(f, [@u] + MAX([@s], 0)))
+		formatString: 0.0%
+		displayFolder: 8 Decomposition
+		lineageTag: ec73a901-a2c9-42c3-9916-d20414bdddce
+
+	measure 'Site Sell-through (all)' = CALCULATE([Sell-through], REMOVEFILTERS('Product sales'[Product Type], 'Product sales'[Product Gender], 'Product sales'[Retail Category 1], 'Product sales'[Retail Category 2], 'Product sales'[Family], 'Product sales'[Name], 'Product sales'[Item-Code]))
+		formatString: 0.0%
+		displayFolder: 8 Decomposition
+		lineageTag: 6cda6006-f550-4b55-a024-641fd3ba3017
+
+	measure 'Color ST vs Site' =
+			VAR i = DIVIDE([Sell-through], [Site Sell-through (all)])
+			RETURN SWITCH(TRUE(), ISBLANK(i), BLANK(), i >= 1.1, "#D6F2EA", i <= 0.9, "#FBE0D5", "#FFFFFF")
+		displayFolder: 9 Formatting
+		lineageTag: ac7e2a78-75ea-4db1-a9fd-c54c1656a0d5
+
+	column 'Week of the Year'
+		dataType: int64
+		formatString: 0
+		lineageTag: 410206d8-2a49-4526-b76d-f8a637b1a648
+		summarizeBy: sum
+		sourceColumn: Week of the Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Item-Code
+		dataType: string
+		lineageTag: 638e98af-f87f-4f0d-8d99-c37f87fd69dd
+		summarizeBy: none
+		sourceColumn: Item-Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Type'
+		dataType: string
+		lineageTag: f0503954-6770-4f9a-96ba-1b4e35d68ae0
+		summarizeBy: none
+		sourceColumn: Product Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Gender'
+		dataType: string
+		lineageTag: 094eb69c-d2be-489b-92eb-9f5f54f54864
+		summarizeBy: none
+		sourceColumn: Product Gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Retail Category 1'
+		dataType: string
+		lineageTag: b7340aa4-8493-4104-b82e-7815d5e21985
+		summarizeBy: none
+		sourceColumn: Retail Category 1
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Retail Category 2'
+		dataType: string
+		lineageTag: 3680a753-7c00-47c4-9783-f2f33c69095d
+		summarizeBy: none
+		sourceColumn: Retail Category 2
+
+		annotation SummarizationSetBy = Automatic
+
+	column Family
+		dataType: string
+		lineageTag: 066412a2-484d-49fe-ba6c-aa70ebd7b160
+		summarizeBy: none
+		sourceColumn: Family
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: 850b906a-a52e-4350-8cd9-c1c2e5d4433a
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Detail Views'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4e5e13af-bfaa-4658-86d1-bdc40037191c
+		summarizeBy: sum
+		sourceColumn: Product Detail Views
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Adds To Cart'
+		dataType: int64
+		formatString: 0
+		lineageTag: 60623384-39d3-480a-a406-4f041a2f1415
+		summarizeBy: sum
+		sourceColumn: Product Adds To Cart
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: f6d559be-05b6-4024-97aa-6e2d4f3204c6
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Revenue'
+		dataType: double
+		lineageTag: 68009bfb-dc34-4629-9c14-8a8c457dc1f8
+		summarizeBy: sum
+		sourceColumn: Product Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Product sales' = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				  #"Navigation 1" = Source{[Item = "Product sales", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Week of the Year", Int64.Type}, {"Item-Code", type text}, {"Product Type", type text}, {"Product Gender", type text}, {"Retail Category 1", type text}, {"Retail Category 2", type text}, {"Family", type text}, {"Name", type text}, {"Product Detail Views", Int64.Type}, {"Product Adds To Cart", Int64.Type}, {"Quantity", Int64.Type}, {"Product Revenue", type number}}, "en-US"),
+				  #"Removed empty rows" = Table.SelectRows(#"Changed column type", each [Week of the Year] <> null and [#"Item-Code"] <> null),
+				  #"Lowercased text" = Table.TransformColumns(#"Removed empty rows", {{"Item-Code", each Text.Lower(_), type nullable text}}),
+				  #"Trimmed text" = Table.TransformColumns(#"Lowercased text", {{"Item-Code", each Text.Trim(_), type nullable text}}),
+				  #"Cleaned text" = Table.TransformColumns(#"Trimmed text", {{"Item-Code", each Text.Clean(_), type nullable text}}),
+				  CleanLabel = (t as nullable text) as nullable text => if t = null then null else Text.Combine(List.Select(Text.SplitAny(Text.Upper(Text.Clean(Text.Replace(Text.Replace(t, "#(cr)", " "), "#(lf)", " "))), " "), each _ <> ""), " "),
+				  #"Standardised labels" = Table.TransformColumns(#"Cleaned text", {{"Product Type", CleanLabel, type nullable text}, {"Product Gender", CleanLabel, type nullable text}, {"Retail Category 1", CleanLabel, type nullable text}, {"Retail Category 2", CleanLabel, type nullable text}, {"Family", each if _ = null then null else Text.Trim(Text.Clean(_)), type nullable text}, {"Name", each if _ = null then null else Text.Trim(Text.Clean(_)), type nullable text}})
+				in
+				  #"Standardised labels"
+
+	annotation PBI_ResultType = Table
+

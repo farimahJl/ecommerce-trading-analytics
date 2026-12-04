@@ -1,0 +1,121 @@
+table 'Inventory Position'
+	lineageTag: 30c2fa7f-0e27-4163-bbe2-545af7ae85c2
+
+	/// ECOM stock for the products in the current selection (counted once per product, not per week).
+	measure 'ECOM Stock Units' =
+			CALCULATE(
+			    SUM('Inventory Position'[ECOM Stock]),
+			    CROSSFILTER('Product sales'[Item-Code], 'Inventory Position'[Item-Code], BOTH)
+			)
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: 8b8ea1df-20e8-496e-bd11-cf5399ed3286
+
+	/// Store stock for the products in the current selection.
+	measure 'Store Stock Units' =
+			CALCULATE(
+			    SUM('Inventory Position'[Stores Stock]),
+			    CROSSFILTER('Product sales'[Item-Code], 'Inventory Position'[Item-Code], BOTH)
+			)
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: d02568d8-7d3f-4cab-95fa-f01d23892af1
+
+	/// Free (unallocated) stock for the products in the current selection.
+	measure 'Free Stock Units' =
+			CALCULATE(
+			    SUM('Inventory Position'[Free Stock]),
+			    CROSSFILTER('Product sales'[Item-Code], 'Inventory Position'[Item-Code], BOTH)
+			)
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: 5765144c-8306-48d7-a21b-4c08d8156bbc
+
+	/// ECOM stock divided by average weekly units sold. Below 2 = stock-out risk.
+	measure 'Weeks of Cover' = DIVIDE([ECOM Stock Units], [Avg Weekly Units])
+		formatString: #,0.0
+		displayFolder: Stock
+		lineageTag: e41aac9d-738e-4b53-8805-170948cc7f0f
+
+	/// ECOM units on item codes with zero sales in the file (weeks 15-19). Ignores slicers.
+	measure 'Unsold ECOM Stock' =
+			VAR soldItems = CALCULATETABLE(VALUES('Product sales'[Item-Code]), REMOVEFILTERS('Product sales'))
+			RETURN CALCULATE(
+			    SUM('Inventory Position'[ECOM Stock]),
+			    REMOVEFILTERS('Inventory Position'),
+			    NOT 'Inventory Position'[Item-Code] IN soldItems
+			)
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: f8a4608c-7392-47c8-94c1-b3b667ab54a6
+
+	/// Item codes with ECOM stock but no sales in the file.
+	measure 'Unsold SKUs' =
+			VAR soldItems = CALCULATETABLE(VALUES('Product sales'[Item-Code]), REMOVEFILTERS('Product sales'))
+			RETURN CALCULATE(
+			    COUNTROWS('Inventory Position'),
+			    REMOVEFILTERS('Inventory Position'),
+			    NOT 'Inventory Position'[Item-Code] IN soldItems,
+			    'Inventory Position'[ECOM Stock] > 0
+			)
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: e6c640b0-43d7-421c-806e-bb84923e0002
+
+	column Item-Code
+		dataType: string
+		lineageTag: 3f965cd0-8d7d-4856-9f59-f8597d23e25e
+		summarizeBy: none
+		sourceColumn: Item-Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ECOM Stock'
+		dataType: double
+		formatString: #,0
+		lineageTag: 2095bcc2-c263-4644-a617-966850b55040
+		summarizeBy: sum
+		sourceColumn: ECOM Stock
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = User
+
+	column 'Stores Stock'
+		dataType: double
+		formatString: 0
+		lineageTag: 6ad1e9ad-7205-49d5-afc2-308217909fea
+		summarizeBy: sum
+		sourceColumn: Stores Stock
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = User
+
+	column 'Free Stock'
+		dataType: double
+		formatString: 0
+		lineageTag: 8913d5b5-a7db-4f98-bf97-cd0636b12b8f
+		summarizeBy: sum
+		sourceColumn: Free Stock
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = User
+
+	partition 'Inventory Position' = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents(DataFile), null, true),
+				  #"Navigation 1" = Source{[Item = "Inventory Position", Kind = "Sheet"]}[Data],
+				  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Item-Code", type text}, {"ECOM Stock", Int64.Type}, {"Stores Stock", Int64.Type}, {"Free Stock", Int64.Type}}, "en-US"),
+				  #"Lowercased text" = Table.TransformColumns(#"Changed column type", {{"Item-Code", each Text.Lower(_), type nullable text}}),
+				  #"Trimmed text" = Table.TransformColumns(#"Lowercased text", {{"Item-Code", each Text.Trim(_), type nullable text}}),
+				  #"Cleaned text" = Table.TransformColumns(#"Trimmed text", {{"Item-Code", each Text.Clean(_), type nullable text}})
+				in
+				  #"Cleaned text"
+
+	annotation PBI_ResultType = Table
+

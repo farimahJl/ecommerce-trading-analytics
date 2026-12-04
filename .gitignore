@@ -1,0 +1,16 @@
+# data is private and never committed
+data/*
+!data/README.md
+*.xlsx
+*.xls
+*.csv
+
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.venv/

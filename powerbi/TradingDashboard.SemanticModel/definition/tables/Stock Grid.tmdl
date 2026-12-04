@@ -1,0 +1,121 @@
+/// Products with 5,000+ views and a stock record, by performance (€ per view vs the site) and weeks of online stock.
+table 'Stock Grid'
+	lineageTag: 14874851-487c-4069-b217-146a739195e2
+
+	measure 'Grid Products' = COUNTROWS('Stock Grid')
+		formatString: 0
+		lineageTag: 545107ff-eebf-4add-b951-09dbed0d4028
+
+	measure 'Grid Weekly Revenue €k' = DIVIDE(SUM('Stock Grid'[Weekly revenue]), 1000)
+		formatString: €#,0"k"
+		lineageTag: 82c54d6b-1cdc-4311-a961-b190242d2f97
+
+	measure 'Grid Action' = SELECTEDVALUE('Stock Grid'[Action])
+		lineageTag: 26331723-e2e0-437e-a4e0-556fe4cd52a1
+
+	measure 'Grid Cell Color' = SWITCH(SELECTEDVALUE('Stock Grid'[Action]), "Protect: replenish first", "#D6F2EA", "Push: room for more traffic", "#D6F2EA", "Plan clearance early", "#FBE0D5", "#FFFFFF")
+		lineageTag: 10fe5a2a-c860-4de3-abd7-1f635e20d54b
+
+	measure 'Stock: Under 2 Wks Products' = CALCULATE(COUNTROWS('Stock All'), 'Stock All'[Weeks of stock] < 2)
+		formatString: 0
+		lineageTag: a33cc5fe-a823-4b00-95a8-9c7b328ac2b0
+
+	measure 'Stock: Under 2 Wks Revenue Label' = "€" & FORMAT(CALCULATE(SUM('Stock All'[Weekly revenue]), 'Stock All'[Weeks of stock] < 2) / 1000, "#,0") & "k"
+		lineageTag: 7cc46a72-1d65-400a-9f7d-70cdd7084950
+
+	measure 'Stock: Over 1 Year Products' = CALCULATE(COUNTROWS('Stock All'), 'Stock All'[Weeks of stock] > 52)
+		formatString: 0
+		lineageTag: d3438fd0-6577-4088-ac95-368806cc277a
+
+	measure 'Stock: Over 1 Year Share of Stock' = DIVIDE(CALCULATE(SUM('Stock All'[ECOM stock]), 'Stock All'[Weeks of stock] > 52), SUM('Inventory Position'[ECOM Stock]))
+		formatString: 0%
+		lineageTag: 5a12f9ac-21af-4bb5-bb63-6e4977b4543d
+
+	measure 'Stock: Over 1 Year Share of Revenue' = DIVIDE(CALCULATE(SUM('Stock All'[Weekly revenue]), 'Stock All'[Weeks of stock] > 52) * 5, SUM('Product sales'[Product Revenue]))
+		formatString: 0%
+		lineageTag: f87885a5-6d12-436b-acb9-692827ba40d9
+
+	column Item
+		lineageTag: f15203d8-7872-4a75-9d85-3d54154e2f59
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Item]
+
+	column Views
+		formatString: #,0
+		lineageTag: b4357b6d-78b1-4e9f-be13-a58225dcd0ae
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Views]
+
+	column 'Weekly revenue'
+		formatString: €#,0
+		lineageTag: 1771e95d-7b02-4878-b6eb-7027679932f7
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Weekly revenue]
+
+	column 'Weeks of stock'
+		formatString: #,0.0
+		lineageTag: 1602366d-b221-4e88-97af-3fc1db27b063
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weeks of stock]
+
+	column 'Perf order'
+		formatString: 0
+		lineageTag: 9c93c502-b1b3-4ceb-a61d-5fc3013e1f6a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Perf order]
+
+	column Performance
+		lineageTag: 52aaf3e8-9e01-42cb-80bd-6fbd256660be
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Performance]
+		sortByColumn: 'Perf order'
+
+	column 'Band order'
+		formatString: 0
+		lineageTag: 44c4065b-ab55-4086-a9e3-48e739ad2678
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Band order]
+
+	column 'Stock band'
+		lineageTag: fefbdd2c-06e6-4c80-a287-ec3f88e39664
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Stock band]
+		sortByColumn: 'Band order'
+
+	column Action
+		lineageTag: 246789d6-3025-4699-b5f5-feba414642ec
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Action]
+
+	partition 'Stock Grid' = calculated
+		mode: import
+		source =
+				VAR base = DIVIDE(SUM('Product sales'[Product Revenue]), SUM('Product sales'[Product Detail Views]))
+				VAR t = FILTER('Stock All', 'Stock All'[Views] >= 5000)
+				VAR g = ADDCOLUMNS(t,
+				    "@perf", IF('Stock All'[Weekly revenue] * 5 / 'Stock All'[Views] >= base, 1, 2),
+				    "@band", IF('Stock All'[Weeks of stock] < 4, 1, IF('Stock All'[Weeks of stock] > 52, 3, 2)))
+				RETURN SELECTCOLUMNS(g,
+				    "Item", 'Stock All'[Item],
+				    "Views", 'Stock All'[Views],
+				    "Weekly revenue", 'Stock All'[Weekly revenue],
+				    "Weeks of stock", 'Stock All'[Weeks of stock],
+				    "Perf order", [@perf],
+				    "Performance", IF([@perf] = 1, "Earns above €0.63 per view", "Earns below €0.63 per view"),
+				    "Band order", [@band],
+				    "Stock band", SWITCH([@band], 1, "Under 4 weeks", 2, "4 to 52 weeks", "Over a year"),
+				    "Action", SWITCH([@perf] * 10 + [@band],
+				        11, "Protect: replenish first", 12, "Keep visible", 13, "Push: room for more traffic",
+				        21, "Let run out, do not push", 22, "Fix the page or the price", "Plan clearance early"))
+
+	annotation PBI_Id = c8aaac88bfbf45ff920cb248cc2c3a85
+

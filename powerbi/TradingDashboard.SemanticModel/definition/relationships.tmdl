@@ -1,0 +1,4 @@
+relationship AutoDetected_58920ebd-27f4-4337-b87c-76c0836d27ff
+	fromColumn: 'Product sales'.Item-Code
+	toColumn: 'Inventory Position'.Item-Code
+

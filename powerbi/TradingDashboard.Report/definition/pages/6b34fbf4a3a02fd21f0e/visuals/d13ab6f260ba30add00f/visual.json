@@ -1,0 +1,249 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "d13ab6f260ba30add00f",
+  "position": {
+    "x": 970,
+    "y": 118,
+    "z": 3000,
+    "height": 140,
+    "width": 926,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Stock Grid"
+                    }
+                  },
+                  "Property": "Stock: Under 2 Wks Products"
+                }
+              },
+              "queryRef": "Stock Grid.Stock: Under 2 Wks Products",
+              "nativeQueryRef": "Stock: Under 2 Wks Products",
+              "displayName": "Under 2 weeks"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Stock Grid"
+                    }
+                  },
+                  "Property": "Stock: Under 2 Wks Revenue Label"
+                }
+              },
+              "queryRef": "Stock Grid.Stock: Under 2 Wks Revenue Label",
+              "nativeQueryRef": "Stock: Under 2 Wks Revenue Label",
+              "displayName": "Their sales a week"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Stock Grid"
+                    }
+                  },
+                  "Property": "Stock: Over 1 Year Products"
+                }
+              },
+              "queryRef": "Stock Grid.Stock: Over 1 Year Products",
+              "nativeQueryRef": "Stock: Over 1 Year Products",
+              "displayName": "Over a year"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Stock Grid"
+                    }
+                  },
+                  "Property": "Stock: Over 1 Year Share of Stock"
+                }
+              },
+              "queryRef": "Stock Grid.Stock: Over 1 Year Share of Stock",
+              "nativeQueryRef": "Stock: Over 1 Year Share of Stock",
+              "displayName": "% of stock"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Stock Grid"
+                    }
+                  },
+                  "Property": "Stock: Over 1 Year Share of Revenue"
+                }
+              },
+              "queryRef": "Stock Grid.Stock: Over 1 Year Share of Revenue",
+              "nativeQueryRef": "Stock: Over 1 Year Share of Revenue",
+              "displayName": "% of revenue"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "layout": [
+        {
+          "properties": {
+            "maxTiles": {
+              "expr": {
+                "Literal": {
+                  "Value": "5D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Stock at both ends: products by weeks of online stock'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "15D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#001E62'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E2E8F0'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 483,
+            "y": 76
+          },
+          "nodeIndex": "Inventory Position",
+          "nodeLineageTag": "30c2fa7f-0e27-4163-bbe2-545af7ae85c2",
+          "size": {
+            "height": 279,
+            "width": 277
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -50
+          },
+          "nodeIndex": "Product sales",
+          "nodeLineageTag": "e7d7bb0a-9ec4-4bcb-adaa-f9cafebb63a1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 760,
+            "y": 126.5
+          },
+          "nodeIndex": "Forecast Week",
+          "nodeLineageTag": "bfc2c261-b3eb-4f5c-9b73-6e70eb4f134c",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 994,
+            "y": 138.5
+          },
+          "nodeIndex": "Revenue Driver",
+          "nodeLineageTag": "0c4390d7-9d4e-43d6-9d24-992cdffe7554",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1228,
+            "y": 126.5
+          },
+          "nodeIndex": "Data Check",
+          "nodeLineageTag": "8bc8af68-0403-41e9-b065-38c040cca666",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1462,
+            "y": 114.5
+          },
+          "nodeIndex": "Range Bridge",
+          "nodeLineageTag": "61e7a288-e9e7-4f6e-b329-2cd57fb39080",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1746,
+            "y": 102.5
+          },
+          "nodeIndex": "Stock All",
+          "nodeLineageTag": "83f3fa06-f62a-493a-b783-74c2f56ae6fd",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2030,
+            "y": 52.5
+          },
+          "nodeIndex": "Stock Grid",
+          "nodeLineageTag": "14874851-487c-4069-b217-146a739195e2",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "TradingDashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7213743d-b3ae-4bc0-ac97-011a836b9057"
+  }
+}

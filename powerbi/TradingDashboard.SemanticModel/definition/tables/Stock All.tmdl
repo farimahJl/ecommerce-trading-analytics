@@ -1,0 +1,58 @@
+/// Every sold product with a stock record: views, weekly revenue (weeks 15-19 / 5), online stock and weeks of stock.
+table 'Stock All'
+	isHidden
+	lineageTag: 83f3fa06-f62a-493a-b783-74c2f56ae6fd
+
+	column Item
+		lineageTag: 7cd4975a-17cd-4c00-bfc0-1563ed27b960
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Item]
+
+	column Views
+		formatString: #,0
+		lineageTag: 7d5219a6-a35f-4454-950c-c33fe372c41e
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Views]
+
+	column 'Weekly revenue'
+		formatString: €#,0
+		lineageTag: 6c0cdd00-8fa6-49a6-aa5c-c31a10cefd2a
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Weekly revenue]
+
+	column 'ECOM stock'
+		formatString: #,0
+		lineageTag: 30f58f24-beae-4166-ad17-9d53f0985425
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [ECOM stock]
+
+	column 'Weeks of stock'
+		formatString: #,0.0
+		lineageTag: c2a84909-3804-4e14-ad6f-92b3c3297fed
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weeks of stock]
+
+	partition 'Stock All' = calculated
+		mode: import
+		source =
+				VAR items = ADDCOLUMNS(
+				    SUMMARIZE('Product sales', 'Product sales'[Item-Code]),
+				    "@v", CALCULATE(SUM('Product sales'[Product Detail Views])),
+				    "@r", CALCULATE(SUM('Product sales'[Product Revenue])),
+				    "@u", CALCULATE(SUM('Product sales'[Quantity])),
+				    "@s", CALCULATE(SUM('Inventory Position'[ECOM Stock]), TREATAS({ 'Product sales'[Item-Code] }, 'Inventory Position'[Item-Code])),
+				    "@n", CALCULATE(COUNTROWS('Inventory Position'), TREATAS({ 'Product sales'[Item-Code] }, 'Inventory Position'[Item-Code])))
+				RETURN SELECTCOLUMNS(FILTER(items, [@n] > 0 && [@u] > 0),
+				    "Item", 'Product sales'[Item-Code],
+				    "Views", [@v],
+				    "Weekly revenue", [@r] / 5,
+				    "ECOM stock", [@s] + 0,
+				    "Weeks of stock", DIVIDE([@s] + 0, [@u] / 5))
+
+	annotation PBI_Id = 2b49c26412c54ee1bc7f61986317d01f
+

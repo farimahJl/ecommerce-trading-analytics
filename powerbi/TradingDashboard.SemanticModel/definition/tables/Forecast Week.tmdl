@@ -1,0 +1,32 @@
+/// Disconnected week axis: weeks 15-19 actual, 20-23 forecast.
+table 'Forecast Week'
+	lineageTag: bfc2c261-b3eb-4f5c-9b73-6e70eb4f134c
+
+	column Week
+		formatString: 0
+		lineageTag: eb43d007-2f48-4227-92ba-96bb4647697b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Week]
+
+	column Period
+		lineageTag: 3e88fb60-079d-4c60-b64c-2420e86980d9
+		isNameInferred
+		sourceColumn: [Period]
+
+	column 'Week Label'
+		lineageTag: 57c0b80c-8a5f-473e-bfd1-4d2b4f30ba7a
+		isNameInferred
+		sourceColumn: [Week Label]
+		sortByColumn: Week
+
+	partition 'Forecast Week' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+				    GENERATESERIES(15, 23, 1),
+				    "Week", [Value],
+				    "Period", IF([Value] <= 19, "Actual", "Forecast"),
+				    "Week Label", "W" & [Value]
+				)
+

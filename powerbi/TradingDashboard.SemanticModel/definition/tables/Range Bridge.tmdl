@@ -1,0 +1,49 @@
+/// Revenue change week 15 to week 19 split by product: same products, new in week 19, not sold in week 19.
+table 'Range Bridge'
+	lineageTag: 61e7a288-e9e7-4f6e-b329-2cd57fb39080
+
+	measure 'Bridge Change €k' = DIVIDE(SUM('Range Bridge'[Change]), 1000)
+		formatString: +€#,0"k";-€#,0"k"
+		lineageTag: c3c7ee2a-d3df-4bd1-b30a-88c41a2ad2be
+
+	column Order
+		formatString: 0
+		lineageTag: 83660caa-b466-4ced-94bc-70ca5478ce14
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+	column Step
+		lineageTag: 2c1e3c2f-eec7-4b2b-9006-1e92c3cdf018
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Step]
+		sortByColumn: Order
+
+	column Change
+		formatString: €#,0
+		lineageTag: 366a44a0-e2c0-4172-aad8-48d50b644825
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Change]
+
+	partition 'Range Bridge' = calculated
+		mode: import
+		source =
+				VAR w15 = CALCULATETABLE(VALUES('Product sales'[Item-Code]), 'Product sales'[Week of the Year] = 15)
+				VAR w19 = CALCULATETABLE(VALUES('Product sales'[Item-Code]), 'Product sales'[Week of the Year] = 19)
+				VAR both = INTERSECT(w15, w19)
+				VAR newi = EXCEPT(w19, w15)
+				VAR gone = EXCEPT(w15, w19)
+				VAR lfl = CALCULATE(SUM('Product sales'[Product Revenue]), 'Product sales'[Week of the Year] = 19, TREATAS(both, 'Product sales'[Item-Code]))
+				        - CALCULATE(SUM('Product sales'[Product Revenue]), 'Product sales'[Week of the Year] = 15, TREATAS(both, 'Product sales'[Item-Code]))
+				VAR nv = CALCULATE(SUM('Product sales'[Product Revenue]), 'Product sales'[Week of the Year] = 19, TREATAS(newi, 'Product sales'[Item-Code]))
+				VAR gv = CALCULATE(SUM('Product sales'[Product Revenue]), 'Product sales'[Week of the Year] = 15, TREATAS(gone, 'Product sales'[Item-Code]))
+				RETURN SELECTCOLUMNS({
+				    (1, "Same products (" & COUNTROWS(both) & ")", lfl),
+				    (2, "New in week 19 (" & COUNTROWS(newi) & ")", nv),
+				    (3, "Not sold in week 19 (" & COUNTROWS(gone) & ")", -gv) },
+				    "Order", [Value1], "Step", [Value2], "Change", [Value3])
+
+	annotation PBI_Id = 2de4a1dff49c4cdda718e278e18b6a1f
+

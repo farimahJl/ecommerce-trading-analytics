@@ -1,0 +1,6 @@
+expression DataFile = "C:\data\product_sales_export.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6f1d2c3a-9b4e-4f7a-8c21-3e5d7a9b0c11
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
