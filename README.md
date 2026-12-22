@@ -1,8 +1,15 @@
 # E-commerce Trading Analytics
 
-I built this to analyse five weeks of product data from an online sportswear store. The brand, product, category and item names are made up. The data has weekly product page views, adds to cart, units sold and revenue for each product, plus a snapshot of online stock.
 
-The goal was to answer the usual trading questions. Which products and categories bring in the money, where shoppers drop off between viewing a product and buying it, which products are close to running out, and what the next few weeks might look like.
+I built this project because I was curious about how product visibility and performance across the e-commerce shopping journey, particularly on Product Listing Pages (PLPs) and Product Detail Pages (PDPs), relate to customer engagement and product conversion rates.
+
+I wanted to understand why some products attract a lot of attention but don't translate that interest into purchases, and whether analysing product-level performance could reveal opportunities to improve conversion and trading decisions.
+
+To explore this, I analysed five weeks of product data from an online sportswear store. The brand, product, category and item names are fictional. The dataset includes weekly product page views, add-to-cart events, units sold and revenue for each product, alongside a snapshot of online stock levels.
+
+The goal was to answer practical e-commerce trading questions: Which products and categories generate the most revenue? Which products attract the most views but have relatively low conversion rates or revenue per view? Where do potential drop-offs occur between product views, add-to-cart actions and purchases? Which products are at risk of running out of stock? And what might future sales performance look like based on historical trends?
+
+Through this project, I combined conversion funnel analysis, product performance analysis, inventory monitoring and revenue forecasting to turn raw data into actionable trading insights. Ultimately, I wanted to understand how businesses can use data to make better decisions about product visibility, conversion opportunities, stock availability and overall e-commerce performance.
 
 The full slide deck is in [slides/online-trading-review.pdf](slides/online-trading-review.pdf) and all the calculations are in the [notebook](notebooks/product_funnel_analysis.ipynb).
 
